@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ data_selecionada }} | Música do Dia{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'diario:calendario' %}" class="btn btn-link">← Voltar para o calendário</a>
+    <h1 class="h3 mt-2">Dia {{ data_selecionada|date:"d \\d\\e F \\d\\e Y" }}</h1>
+    {% if entrada %}
+        <div class="alert alert-success mt-3">
+            <strong>Música selecionada:</strong> {{ entrada.nome_musica }} — {{ entrada.artistas }}
+            <div>
+                <a href="{{ entrada.spotify_url }}" target="_blank" rel="noopener">Ouvir no Spotify</a>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">Nenhuma música registrada ainda para esta data.</p>
+    {% endif %}
+</div>
+
+<section class="mb-4">
+    <h2 class="h5">Buscar no Spotify</h2>
+    <form method="get" class="row gy-2 gx-2">
+        <div class="col-12 col-lg-8">
+            {{ busca_form.termo }}
+        </div>
+        <div class="col-12 col-lg-4">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </form>
+    <small class="text-muted">Exibindo resultados para "{{ termo_utilizado }}"</small>
+</section>
+
+{% if erro_spotify %}
+    <div class="alert alert-warning">{{ erro_spotify }}</div>
+{% endif %}
+
+<section>
+    <div class="row g-3">
+        {% for faixa in faixas %}
+            <div class="col-12 col-md-6">
+                <div class="track-card">
+                    {% if faixa.image_url %}
+                        <img src="{{ faixa.image_url }}" alt="Capa do álbum">
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">{{ faixa.name }}</div>
+                        <div class="text-muted">{{ faixa.artists }}</div>
+                        <a href="{{ faixa.spotify_url }}" target="_blank" rel="noopener" class="small">
+                            Abrir no Spotify
+                        </a>
+                        {% if faixa.preview_url %}
+                            <div class="small">
+                                <audio controls src="{{ faixa.preview_url }}" class="w-100 mt-1"></audio>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="data" value="{{ data_selecionada|date:'Y-m-d' }}">
+                        <input type="hidden" name="spotify_track_id" value="{{ faixa.track_id }}">
+                        <input type="hidden" name="nome_musica" value="{{ faixa.name }}">
+                        <input type="hidden" name="artistas" value="{{ faixa.artists }}">
+                        <input type="hidden" name="album" value="{{ faixa.album }}">
+                        <input type="hidden" name="spotify_url" value="{{ faixa.spotify_url }}">
+                        <input type="hidden" name="preview_url" value="{{ faixa.preview_url }}">
+                        <input type="hidden" name="imagem_album" value="{{ faixa.image_url }}">
+                        <button type="submit" class="btn btn-success">Usar esta música</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">Nenhum resultado encontrado para o termo informado.</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
