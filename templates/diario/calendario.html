@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Calendário | Música do Dia{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-secondary" href="?ano={{ anterior.ano }}&mes={{ anterior.mes }}">
+        ← Mês anterior
+    </a>
+    <div>
+        <h1 class="h3 text-center mb-0">{{ mes_nome }} de {{ ano }}</h1>
+        <p class="text-muted text-center mb-0">Clique em qualquer dia para registrar sua música</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="?ano={{ proximo.ano }}&mes={{ proximo.mes }}">
+        Próximo mês →
+    </a>
+</div>
+
+<div class="calendar-grid">
+    <div class="calendar-header">Dom</div>
+    <div class="calendar-header">Seg</div>
+    <div class="calendar-header">Ter</div>
+    <div class="calendar-header">Qua</div>
+    <div class="calendar-header">Qui</div>
+    <div class="calendar-header">Sex</div>
+    <div class="calendar-header">Sáb</div>
+    {% for semana in semanas %}
+        {% for dia in semana %}
+            <a href="{% url 'diario:dia' dia.data.year dia.data.month dia.data.day %}"
+               class="calendar-day {% if not dia.no_mes %}text-muted{% endif %} {% if dia.is_hoje %}today{% endif %} {% if dia.entrada %}has-track{% endif %}">
+                <span class="day-number">{{ dia.data.day }}</span>
+                {% if dia.entrada %}
+                    <span class="track-name">{{ dia.entrada.nome_musica }}</span>
+                {% elif dia.is_hoje %}
+                    <span class="track-name text-primary">Hoje</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    {% endfor %}
+</div>
+{% endblock %}
